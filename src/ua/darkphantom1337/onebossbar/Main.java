@@ -10,6 +10,7 @@ import org.bukkit.boss.BossBar;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scoreboard.Scoreboard;
+import org.bukkit.scoreboard.Team;
 
 public class Main extends JavaPlugin {
 
@@ -35,11 +36,25 @@ public class Main extends JavaPlugin {
 			startWelcomeHandler();
 			startMessageHandler();
 			sc = this.getServer().getScoreboardManager().getMainScoreboard();
+			Boolean isset = false;
+			for (Team t : sc.getTeams()) {
+				if (t.getName().equals("inpvp")){
+					isset = true;
+					break;
+				}
+			}
+			if (isset = false)
 			sc.registerNewTeam("inpvp");
+			try {
 			sc.getTeam("inpvp").setPrefix("§c");;
-			
+			} catch (Exception e) {
+				sc.registerNewTeam("inpvp");
+				sc.getTeam("inpvp").setPrefix("§c");;
+
+			}
 			this.getLogger().info("Plugin succesfully enabled! // by DarkPhantom1337, 2020");
 		} catch (Exception e) {
+			e.printStackTrace();
 			this.getLogger().fine("Error in enabling plugin! Plugin disabled.");
 			this.setEnabled(false);
 		}

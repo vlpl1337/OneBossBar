@@ -1,5 +1,7 @@
 package ua.darkphantom1337.onebossbar;
 
+import java.util.Date;
+import java.util.HashMap;
 import java.util.UUID;
 
 import org.bukkit.Bukkit;
@@ -21,6 +23,8 @@ public class Events implements Listener {
 		this.plugin = plugin;
 	}
 
+	HashMap<UUID, Date> ispvp = new HashMap<UUID, Date>();
+
 	@EventHandler
 	public void onPlayerJoin(PlayerJoinEvent e) {
 		Player p = e.getPlayer();
@@ -28,55 +32,62 @@ public class Events implements Listener {
 		if (plugin.cfg.protectIsEnabled()) {
 			if (p.hasPlayedBefore() == false) {
 				if (plugin.data.isProtect(id) == false) {
-					plugin.data.startProtect(id,  Integer.parseInt(""+plugin.cfg.getFixTime()));
+					plugin.data.startProtect(id, Integer.parseInt("" + plugin.cfg.getFixTime()));
 					plugin.in_protect_players.add(id);
-					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("ProtectBossBarTitle"), plugin.cfg.getBarColor("ProtectBossBarColor"), plugin.cfg.getBarStyle("ProtectBossBarSegments"));
+					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("ProtectBossBarTitle"),
+							plugin.cfg.getBarColor("ProtectBossBarColor"),
+							plugin.cfg.getBarStyle("ProtectBossBarSegments"));
 					bar.addPlayer(Bukkit.getPlayer(id));
 					plugin.protect_bar.put(id, bar);
-					return;
 				} else {
 					plugin.in_protect_players.add(id);
-					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("ProtectBossBarTitle"), plugin.cfg.getBarColor("ProtectBossBarColor"), plugin.cfg.getBarStyle("ProtectBossBarSegments"));
+					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("ProtectBossBarTitle"),
+							plugin.cfg.getBarColor("ProtectBossBarColor"),
+							plugin.cfg.getBarStyle("ProtectBossBarSegments"));
 					bar.addPlayer(Bukkit.getPlayer(id));
 					plugin.protect_bar.put(id, bar);
-					return;
 				}
 			} else {
 				if (plugin.data.isProtect(id)) {
 					plugin.in_protect_players.add(id);
-					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("ProtectBossBarTitle"), plugin.cfg.getBarColor("ProtectBossBarColor"), plugin.cfg.getBarStyle("ProtectBossBarSegments"));
+					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("ProtectBossBarTitle"),
+							plugin.cfg.getBarColor("ProtectBossBarColor"),
+							plugin.cfg.getBarStyle("ProtectBossBarSegments"));
 					bar.addPlayer(Bukkit.getPlayer(id));
-					Double pr = (double) (plugin.data.getD(id + ".ProtectTime")/100) + (plugin.cfg.getFixTime()/100);
+					Double pr = (double) (plugin.data.getD(id + ".ProtectTime") / 100)
+							+ (plugin.cfg.getFixTime() / 100);
 					bar.setProgress(pr);
 					plugin.getLogger().info(pr + "");
 					plugin.protect_bar.put(id, bar);
-					return;
 				}
 			}
 		}
-		if (plugin.cfg.welcomeIsEnabled() && plugin.in_protect_players.contains(id) == false) {
+		if (plugin.cfg.welcomeIsEnabled()) {
 			plugin.in_welcome_players.put(id, 10);
 		}
 		if (plugin.cfg.amesIsEnabled()) {
 			new BukkitRunnable() {
-				
+
 				@Override
 				public void run() {
 					plugin.in_automsg_players.put(id, 0);
 					String msgname = plugin.cfg.getL("EnabledMessages").get(0);
-					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("Messages." + msgname + ".Title"), plugin.cfg.getBarColor("Messages." + msgname + ".Color"), plugin.cfg.getBarStyle("Messages." + msgname + "Segments"));
+					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("Messages." + msgname + ".Title"),
+							plugin.cfg.getBarColor("Messages." + msgname + ".Color"),
+							plugin.cfg.getBarStyle("Messages." + msgname + "Segments"));
 					bar.addPlayer(Bukkit.getPlayer(id));
 					plugin.message_bar.put(id, bar);
 					plugin.is_next_msg.put(id, false);
-					plugin.msg_time_players.put(id, (int) (plugin.cfg.getI("Messages." + msgname + ".Time") + plugin.cfg.getMFixTime(msgname)));
+					plugin.msg_time_players.put(id,
+							(int) (plugin.cfg.getI("Messages." + msgname + ".Time") + plugin.cfg.getMFixTime(msgname)));
 					new BukkitRunnable() {
-						
+
 						@Override
 						public void run() {
-							Double pr = (double) ((Double.parseDouble("" + plugin.msg_time_players.get(id))/100));
+							Double pr = (double) ((Double.parseDouble("" + plugin.msg_time_players.get(id)) / 100));
 							plugin.message_bar.get(id).setProgress(pr);
 							if (plugin.msg_time_players.get(id) > 0)
-								plugin.msg_time_players.put(id, plugin.msg_time_players.get(id)-1);
+								plugin.msg_time_players.put(id, plugin.msg_time_players.get(id) - 1);
 							else {
 								plugin.in_automsg_players.put(id, 1);
 								plugin.is_next_msg.put(id, true);
@@ -86,29 +97,36 @@ public class Events implements Listener {
 					}.runTaskTimer(plugin, 20, 20);
 					this.cancel();
 				}
-			}.runTaskLater(plugin,20* plugin.cfg.getI("MessageTimerBossbar"));
+			}.runTaskLater(plugin, 20 * plugin.cfg.getI("MessageTimerBossbar"));
 		}
 	}
-	
+
 	@EventHandler
 	public void onPlayerQuit(PlayerQuitEvent e) {
 		plugin.in_protect_players.remove(e.getPlayer().getUniqueId());
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@EventHandler
 	public void onDamage(EntityDamageByEntityEvent e) {
 		if (e.getDamager() instanceof Player && e.getEntity() instanceof Player) {
+			Date d = new Date();
+			ispvp.put(e.getEntity().getUniqueId(), d);
 			e.getEntity().setGlowing(true);
-			plugin.sc.getTeam("inpvp").addPlayer((OfflinePlayer) e.getEntity());
+			if (plugin.sc.getTeam("inpvp").hasPlayer((OfflinePlayer) e.getEntity()) == false)
+				plugin.sc.getTeam("inpvp").addPlayer((OfflinePlayer) e.getEntity());
 			new BukkitRunnable() {
-				
+
 				@Override
 				public void run() {
-					e.getEntity().setGlowing(false);
-					plugin.sc.getTeam("inpvp").removePlayer((OfflinePlayer) e.getEntity());
+					Date d1 = new Date();
+					if ((d1.getTime() - ispvp.get(e.getEntity().getUniqueId()).getTime()) / 1000 >= 5) {
+						e.getEntity().setGlowing(false);
+						plugin.sc.getTeam("inpvp").removePlayer((OfflinePlayer) e.getEntity());
+					}
+					this.cancel();
 				}
-			}.runTaskLater(plugin, 20*5);
+			}.runTaskLater(plugin, 20 * 5);
 			if (plugin.in_protect_players.contains(e.getDamager().getUniqueId())) {
 				e.setCancelled(true);
 				e.getDamager().sendMessage(plugin.cfg.get("ProtectPlayerMsg"));
@@ -120,5 +138,9 @@ public class Events implements Listener {
 				return;
 			}
 		}
+	}
+	
+	public Long min(Long s1, Long s2) {
+		return s1-s2;
 	}
 }
