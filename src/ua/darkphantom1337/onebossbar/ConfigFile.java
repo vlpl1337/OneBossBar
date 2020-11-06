@@ -101,7 +101,7 @@ public class ConfigFile {
 			return BarStyle.SEGMENTED_20;
 		return BarStyle.SOLID;
 	}
-
+ 
 	public Integer getFixTime() {
 		return (int) Math.round(getfix(getD("ProtectTime")));
 	}

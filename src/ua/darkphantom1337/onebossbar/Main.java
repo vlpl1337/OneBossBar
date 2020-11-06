@@ -138,7 +138,7 @@ public class Main extends JavaPlugin {
 						String msgname = cfg.getL("EnabledMessages").get(in_automsg_players.get(id));
 						message_bar.get(id).setTitle(cfg.get("Messages." + msgname + ".Title"));
 						message_bar.get(id).setColor(cfg.getBarColor("Messages." + msgname + ".Color"));
-						message_bar.get(id).setStyle(cfg.getBarStyle("Messages." + msgname + "Segments"));
+						message_bar.get(id).setStyle(cfg.getBarStyle("Messages." + msgname + ".Segments"));
 						message_bar.get(id).setProgress(1.0);
 						is_next_msg.put(id, false);
 						msg_time_players.put(id, ((double)cfg.getI("Messages." + msgname + ".Time")));

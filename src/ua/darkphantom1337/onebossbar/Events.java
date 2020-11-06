@@ -74,7 +74,7 @@ public class Events implements Listener {
 					String msgname = plugin.cfg.getL("EnabledMessages").get(0);
 					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("Messages." + msgname + ".Title"),
 							plugin.cfg.getBarColor("Messages." + msgname + ".Color"),
-							plugin.cfg.getBarStyle("Messages." + msgname + "Segments"));
+							plugin.cfg.getBarStyle("Messages." + msgname + ".Segments"));
 					bar.addPlayer(Bukkit.getPlayer(id));
 					bar.setProgress(1.0);
 					plugin.message_bar.put(id, bar);
