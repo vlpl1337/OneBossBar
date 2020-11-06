@@ -19,7 +19,7 @@ public class Main extends JavaPlugin {
 	public List<UUID> in_protect_players = new ArrayList<UUID>();
 	public HashMap<UUID, Integer> in_welcome_players = new HashMap<UUID, Integer>();
 	public HashMap<UUID, Integer> in_automsg_players = new HashMap<UUID, Integer>();
-	public HashMap<UUID, Integer> msg_time_players = new HashMap<UUID, Integer>();
+	public HashMap<UUID, Double> msg_time_players = new HashMap<UUID, Double>();
 	public HashMap<UUID, Boolean> is_next_msg = new HashMap<UUID, Boolean>();
 	public HashMap<UUID, BossBar> protect_bar = new HashMap<UUID, BossBar>();
 	public HashMap<UUID, BossBar> welcome_bar = new HashMap<UUID, BossBar>();
@@ -71,12 +71,11 @@ public class Main extends JavaPlugin {
 			public void run() {
 				for (UUID id : in_protect_players) {
 					if (protect_bar.containsKey(id)) {
-						if (data.getI(id + ".ProtectTime") > 0) {
-							Double pr = (double) ((data.getD(id + ".ProtectTime") / 100));
-							protect_bar.get(id).setProgress(pr);
-							data.setProtectTime(id, data.getI(id + ".ProtectTime") - 1);
+						if (protect_bar.get(id).getProgress() - ((double)1.0/data.getI(id + ".ProtectTime"))> 0) {
+							//Double pr = (double) ((data.getD(id + ".ProtectTime") / 100));
+							protect_bar.get(id).setProgress(protect_bar.get(id).getProgress() - ((double)1.0/data.getI(id + ".ProtectTime")));
+							data.setProtectTime(id, data.getI(id + ".ProtectTime")-1);
 							return;
-
 						} else {
 							data.offProtect(id);
 							protect_bar.get(id).removeAll();
@@ -89,8 +88,7 @@ public class Main extends JavaPlugin {
 						BossBar bar = Bukkit.getServer().createBossBar(cfg.get("ProtectBossBarTitle"),
 								cfg.getBarColor("ProtectBossBarColor"), cfg.getBarStyle("ProtectBossBarSegments"));
 						bar.addPlayer(Bukkit.getPlayer(id));
-						Double pr = (double) ((data.getD(id + ".ProtectTime") / 100) + (cfg.getFixTime() / 100));
-						bar.setProgress(pr);
+						bar.setProgress(1.0);
 						protect_bar.put(id, bar);
 					}
 				}
@@ -141,16 +139,15 @@ public class Main extends JavaPlugin {
 						message_bar.get(id).setTitle(cfg.get("Messages." + msgname + ".Title"));
 						message_bar.get(id).setColor(cfg.getBarColor("Messages." + msgname + ".Color"));
 						message_bar.get(id).setStyle(cfg.getBarStyle("Messages." + msgname + "Segments"));
+						message_bar.get(id).setProgress(1.0);
 						is_next_msg.put(id, false);
-						msg_time_players.put(id, (int) (cfg.getI("Messages." + msgname + ".Time")+ cfg.getMFixTime(msgname)));
+						msg_time_players.put(id, ((double)cfg.getI("Messages." + msgname + ".Time")));
 						new BukkitRunnable() {
 
 							@Override
 							public void run() {
-								Double pr = (double) ((Double.parseDouble("" + msg_time_players.get(id)) / 100));
-								message_bar.get(id).setProgress(pr);
-								if (msg_time_players.get(id) > 0)
-									msg_time_players.put(id, msg_time_players.get(id) - 1);
+								if (message_bar.get(id).getProgress()-((double) 1.0/msg_time_players.get(id)) > 0)
+									message_bar.get(id).setProgress(message_bar.get(id).getProgress() - ((double) 1.0/msg_time_players.get(id)));
 								else {
 									in_automsg_players.put(id,
 											(in_automsg_players.get(id) < cfg.getL("EnabledMessages").size()-1

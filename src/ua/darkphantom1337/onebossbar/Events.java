@@ -38,6 +38,7 @@ public class Events implements Listener {
 							plugin.cfg.getBarColor("ProtectBossBarColor"),
 							plugin.cfg.getBarStyle("ProtectBossBarSegments"));
 					bar.addPlayer(Bukkit.getPlayer(id));
+					bar.setProgress(1.0);
 					plugin.protect_bar.put(id, bar);
 				} else {
 					plugin.in_protect_players.add(id);
@@ -54,10 +55,9 @@ public class Events implements Listener {
 							plugin.cfg.getBarColor("ProtectBossBarColor"),
 							plugin.cfg.getBarStyle("ProtectBossBarSegments"));
 					bar.addPlayer(Bukkit.getPlayer(id));
-					Double pr = (double) (plugin.data.getD(id + ".ProtectTime") / 100)
-							+ (plugin.cfg.getFixTime() / 100);
-					bar.setProgress(pr);
-					plugin.getLogger().info(pr + "");
+					// Double pr = (double) (plugin.data.getD(id + ".ProtectTime") / 100)
+					// + (plugin.cfg.getFixTime() / 100);
+					bar.setProgress(1.0);
 					plugin.protect_bar.put(id, bar);
 				}
 			}
@@ -76,23 +76,23 @@ public class Events implements Listener {
 							plugin.cfg.getBarColor("Messages." + msgname + ".Color"),
 							plugin.cfg.getBarStyle("Messages." + msgname + "Segments"));
 					bar.addPlayer(Bukkit.getPlayer(id));
+					bar.setProgress(1.0);
 					plugin.message_bar.put(id, bar);
 					plugin.is_next_msg.put(id, false);
 					plugin.msg_time_players.put(id,
-							(int) (plugin.cfg.getI("Messages." + msgname + ".Time") + plugin.cfg.getMFixTime(msgname)));
+							 ((double)plugin.cfg.getI("Messages." + msgname + ".Time")));
 					new BukkitRunnable() {
 
 						@Override
 						public void run() {
-							Double pr = (double) ((Double.parseDouble("" + plugin.msg_time_players.get(id)) / 100));
-							plugin.message_bar.get(id).setProgress(pr);
-							if (plugin.msg_time_players.get(id) > 0)
-								plugin.msg_time_players.put(id, plugin.msg_time_players.get(id) - 1);
-							else {
+							if (plugin.message_bar.get(id).getProgress()- ((double) 1.0/plugin.msg_time_players.get(id)) > 0) {
+								//plugin.msg_time_players.put(id, plugin.msg_time_players.get(id) - 1);
+								plugin.message_bar.get(id).setProgress(plugin.message_bar.get(id).getProgress() - ((double) 1.0/plugin.msg_time_players.get(id)));
+							} else {
 								plugin.in_automsg_players.put(id, 1);
 								plugin.is_next_msg.put(id, true);
 								this.cancel();
-							}
+							} 
 						}
 					}.runTaskTimer(plugin, 20, 20);
 					this.cancel();
@@ -139,8 +139,8 @@ public class Events implements Listener {
 			}
 		}
 	}
-	
+
 	public Long min(Long s1, Long s2) {
-		return s1-s2;
+		return s1 - s2;
 	}
 }
