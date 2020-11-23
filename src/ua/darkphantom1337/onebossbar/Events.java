@@ -104,6 +104,8 @@ public class Events implements Listener {
 	@EventHandler
 	public void onPlayerQuit(PlayerQuitEvent e) {
 		plugin.in_protect_players.remove(e.getPlayer().getUniqueId());
+		plugin.in_automsg_players.remove(e.getPlayer().getUniqueId());
+		plugin.in_welcome_players.remove(e.getPlayer().getUniqueId());
 	}
 
 	@SuppressWarnings("deprecation")
