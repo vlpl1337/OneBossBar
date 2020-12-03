@@ -70,6 +70,9 @@ public class Events implements Listener {
 
 				@Override
 				public void run() {
+					if (p.isOnline() == false) {
+						this.cancel();
+					}
 					plugin.in_automsg_players.put(id, 0);
 					String msgname = plugin.cfg.getL("EnabledMessages").get(0);
 					BossBar bar = Bukkit.getServer().createBossBar(plugin.cfg.get("Messages." + msgname + ".Title"),
@@ -85,6 +88,9 @@ public class Events implements Listener {
 
 						@Override
 						public void run() {
+							if (p.isOnline() == false) {
+								this.cancel();
+							}
 							if (plugin.message_bar.get(id).getProgress()- ((double) 1.0/plugin.msg_time_players.get(id)) > 0) {
 								//plugin.msg_time_players.put(id, plugin.msg_time_players.get(id) - 1);
 								plugin.message_bar.get(id).setProgress(plugin.message_bar.get(id).getProgress() - ((double) 1.0/plugin.msg_time_players.get(id)));
